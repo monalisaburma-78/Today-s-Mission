@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#0f0f1a"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366F1"/>
+      <stop offset="100%" style="stop-color:#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A5B4FC"/>
+      <stop offset="100%" style="stop-color:#6366F1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded rect -->
+  <rect width="1024" height="1024" rx="220" ry="220" fill="url(#bg)"/>
+
+  <!-- Outer glow ring -->
+  <circle cx="512" cy="512" r="380" fill="none" stroke="url(#ring)" stroke-width="40" opacity="0.3"/>
+
+  <!-- Middle ring -->
+  <circle cx="512" cy="512" r="290" fill="none" stroke="url(#ring)" stroke-width="30" opacity="0.6"/>
+
+  <!-- Inner ring (filled segment — progress arc showing ~70%) -->
+  <circle cx="512" cy="512" r="200" fill="none" stroke="#1e1e3a" stroke-width="24"/>
+  <!-- Arc: 70% of circumference = 0.7 * 2π * 200 = 879.6 -->
+  <circle cx="512" cy="512" r="200" fill="none" stroke="url(#ring)" stroke-width="24"
+    stroke-dasharray="879 1257" stroke-dashoffset="314" stroke-linecap="round"
+    transform="rotate(-90 512 512)"/>
+
+  <!-- Lightning bolt (centered) -->
+  <path d="M 540 260 L 440 530 L 510 530 L 480 760 L 590 480 L 520 480 Z"
+    fill="url(#bolt)" opacity="0.95"/>
+
+  <!-- Small dot at top of outer ring (12 o'clock indicator) -->
+  <circle cx="512" cy="132" r="22" fill="#6366F1"/>
+</svg>
