@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Identity -->
+    <title>Today's Mission</title>
+    <meta name="description" content="Your personal command centre — Kanban board, focus timer, analytics and daily planning across every device." />
+    <meta name="application-name" content="Today's Mission" />
+
+    <!-- PWA / mobile -->
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Mission" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Today's Mission" />
+    <meta property="og:description" content="Your personal command centre for daily tasks, focus sessions and productivity analytics." />
+    <meta property="og:image" content="/icons/icon-512.png" />
+
+    <style>
+      :root { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      * { -webkit-user-select: none; user-select: none; box-sizing: border-box; }
+      input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 9999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+      #root { min-height: 100dvh; background: #09090f; }
+    </style>
+
+    <!-- Inter loaded non-blocking; system font stack is the offline fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Today's Mission</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #09090F;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #475569;
+      --indigo: #6366F1;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    body { display: flex; flex-direction: column; min-height: 100vh; overflow: hidden; }
+
+    /* Ambient background */
+    .ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .ambient::before { content: ''; position: absolute; top: -20%; left: -10%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(99,102,241,0.08) 0%, transparent 70%); border-radius: 50%; }
+    .ambient::after { content: ''; position: absolute; bottom: -20%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(124,58,237,0.06) 0%, transparent 70%); border-radius: 50%; }
+
+    .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 48px 24px; width: 100%; height: 100vh; overflow-y: auto; }
+
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+    .greeting-text { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo); margin-bottom: 6px; }
+    .title { font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+    .date-text { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .clock { font-size: 36px; font-weight: 700; tabular-nums; letter-spacing: -0.02em; }
+    .streak-badge { display: flex; align-items: center; gap: 8px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 14px; padding: 10px 16px; margin-top: 8px; }
+    .streak-count { font-size: 22px; font-weight: 800; color: #FCD34D; }
+    .streak-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); animation: pulse-dot 2s ease-in-out infinite; }
+    .sync-dot.offline { background: var(--dim); animation: none; }
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.8)} }
+
+    /* Section headers */
+    .section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 14px; }
+
+    /* Top priorities */
+    .priorities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 32px; }
+    .priority-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; transition: all 0.2s; cursor: pointer; position: relative; overflow: hidden; }
+    .priority-card:hover { border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); transform: translateY(-3px); }
+    .priority-card.done { opacity: 0.5; }
+    .priority-card .dot { width: 8px; height: 8px; border-radius: 50%; margin-bottom: 14px; }
+    .dot-high { background: var(--rose); }
+    .dot-med { background: var(--indigo); }
+    .dot-low { background: var(--emerald); }
+    .priority-card .task-name { font-size: 18px; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
+    .priority-card .task-name.done-text { text-decoration: line-through; color: var(--dim); }
+    .complete-btn { background: none; border: none; color: var(--dim); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: color 0.15s; padding: 0; font-family: inherit; }
+    .complete-btn:hover { color: var(--text); }
+    .check-icon { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .check-icon.checked { background: var(--emerald); border-color: var(--emerald); color: white; font-size: 9px; }
+
+    /* Progress */
+    .progress-section { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px 24px; margin-bottom: 24px; }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .progress-count { font-size: 22px; font-weight: 800; }
+    .progress-pct { font-size: 14px; font-weight: 600; color: var(--indigo); }
+    .progress-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--indigo), #8B5CF6); transition: width 0.6s ease; }
+
+    /* Next task */
+    .next-task { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 20px; padding: 18px 22px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px; }
+    .next-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--indigo); margin-bottom: 4px; }
+    .next-title { font-size: 16px; font-weight: 700; }
+    .zap { color: var(--indigo); }
+
+    /* Tasks */
+    .task-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 24px; }
+    .task-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; transition: all 0.15s; cursor: pointer; }
+    .task-row:hover { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06); }
+    .task-row.done-row { opacity: 0.45; }
+    .task-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+    .task-check.checked { background: var(--emerald); border-color: var(--emerald); }
+    .task-check-inner { width: 6px; height: 6px; background: white; border-radius: 50%; display: none; }
+    .task-check.checked .task-check-inner { display: block; }
+    .task-label { font-size: 13px; font-weight: 500; flex: 1; }
+    .task-label.done-text { text-decoration: line-through; color: var(--dim); }
+    .task-time { font-size: 11px; color: var(--dim); }
+
+    /* Add task */
+    .add-task { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px 16px; margin-bottom: 24px; }
+    .add-task input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; font-family: inherit; flex: 1; }
+    .add-task input::placeholder { color: var(--dim); }
+    .add-btn { background: var(--indigo); border: none; border-radius: 8px; color: white; font-size: 12px; font-weight: 600; padding: 5px 12px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .add-btn:hover { background: #4F46E5; }
+
+    /* Quote */
+    .quote-section { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 16px 20px; }
+    .quote-text { font-size: 13px; font-style: italic; color: var(--muted); line-height: 1.6; }
+    .quote-author { font-size: 11px; color: var(--dim); margin-top: 6px; }
+
+    /* Focus button */
+    .focus-btn { background: linear-gradient(135deg, var(--indigo), #8B5CF6); border: none; border-radius: 14px; color: white; font-size: 14px; font-weight: 700; padding: 14px 28px; cursor: pointer; font-family: inherit; width: 100%; margin-bottom: 20px; transition: transform 0.15s, opacity 0.15s; letter-spacing: 0.02em; box-shadow: 0 0 30px rgba(99,102,241,0.3); }
+    .focus-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+    .focus-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <div class="greeting-text" id="greeting">Good Morning</div>
+        <div class="title">Today's Mission</div>
+        <div class="date-text" id="dateText"></div>
+      </div>
+      <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <div class="clock" id="clock">00:00</div>
+        <div class="streak-badge">
+          <span style="font-size:16px;">🔥</span>
+          <div>
+            <div class="streak-count" id="streakCount">—</div>
+            <div class="streak-label">Day Streak</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);">
+          <div class="sync-dot" id="syncDot"></div>
+          <span id="syncStatus">Connecting...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Priorities -->
+    <div class="section-title">Top Priorities</div>
+    <div class="priorities-grid" id="prioritiesGrid">
+      <div style="color:var(--dim);font-size:13px;padding:10px;grid-column:span 3;">Loading...</div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-row">
+        <div>
+          <div class="section-title" style="margin-bottom:2px;">Progress</div>
+          <div class="progress-count" id="progressCount">— / — tasks</div>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Next Task -->
+    <div class="next-task" id="nextTaskEl" style="display:none;">
+      <svg class="zap" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/></svg>
+      <div>
+        <div class="next-label">Up Next</div>
+        <div class="next-title" id="nextTaskTitle">—</div>
+      </div>
+    </div>
+
+    <!-- Focus Button -->
+    <button class="focus-btn" onclick="openDesktopApp()">⚡ Start Focus Session</button>
+
+    <!-- Task List -->
+    <div class="section-title">Today's Tasks</div>
+    <div class="add-task">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--dim);flex-shrink:0;"><path d="M12 5v14M5 12h14"/></svg>
+      <input type="text" id="newTaskInput" placeholder="Add a task..." />
+      <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+    <div class="task-list" id="taskList">
+      <div style="color:var(--dim);font-size:13px;padding:8px;">Loading tasks...</div>
+    </div>
+
+    <!-- Daily Quote -->
+    <div class="quote-section">
+      <div class="quote-text" id="quoteText">"Loading..."</div>
+      <div class="quote-author" id="quoteAuthor">—</div>
+    </div>
+  </div>
+
+  <script src="newtab.js"></script>
+</body>
+</html>
