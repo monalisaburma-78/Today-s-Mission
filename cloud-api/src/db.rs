@@ -10,10 +10,10 @@ pub async fn create_pool(database_url: &str) -> Result<PgPool> {
 }
 
 pub async fn run_migrations(pool: &PgPool) -> Result<()> {
-    sqlx::query(include_str!("../migrations/001_init.sql"))
+    sqlx::raw_sql(include_str!("../migrations/001_init.sql"))
         .execute(pool)
         .await?;
-    sqlx::query(include_str!("../migrations/002_auth.sql"))
+    sqlx::raw_sql(include_str!("../migrations/002_auth.sql"))
         .execute(pool)
         .await?;
     Ok(())
